@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz AEP et législation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one centered column, one question per screen, thumb-sized answer buttons.
+   Palette from the deck: deep hydraulic navy, teal, amber for the score. */
+:root{
+  --bg:#F4F8F9; --surface:#FDFEFE; --ink:#0B2A3F; --soft:#40596A; --line:#CFDDE2;
+  --accent:#0E7C8C; --accent-ink:#FFFFFF; --amber:#F2B33D; --ok:#176B3F; --ok-bg:#E3F4EA; --bad:#A3231B; --bad-bg:#FBE7E5;
+  --f-head:'Space Grotesk','Inter',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1F2E; --surface:#12384F; --ink:#EAF3F5; --soft:#B4CCD4; --line:#2A5069;
+  --accent:#6FD3DE; --accent-ink:#0A1F2E; --ok:#7BE0A2; --ok-bg:#12402B; --bad:#FFA39B; --bad-bg:#4A1F1C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1F2E; --surface:#12384F; --ink:#EAF3F5; --soft:#B4CCD4; --line:#2A5069;
+  --accent:#6FD3DE; --accent-ink:#0A1F2E; --ok:#7BE0A2; --ok-bg:#12402B; --bad:#FFA39B; --bad-bg:#4A1F1C; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px;min-width:0}
+h1,h2{font-family:var(--f-head);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,7vw,40px);font-weight:700}
+h2{font-size:clamp(21px,5vw,26px);font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--f-head);font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.soft{color:var(--soft)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 20px;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:48px}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--soft)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.opts{display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
+.opt{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;min-height:52px;display:flex;gap:12px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{font-family:var(--f-head);font-weight:700;color:var(--accent);min-width:1.2em}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt .tag{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.opt.ok .tag{color:var(--ok)} .opt.bad .tag{color:var(--bad)}
+.why{border-left:4px solid var(--accent);padding:4px 0 4px 14px;font-size:16px}
+.score{font-family:var(--f-head);font-size:clamp(56px,16vw,88px);font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.recap{display:flex;flex-direction:column;gap:12px;padding:0;margin:0;list-style:none}
+.recap li{display:flex;gap:12px;font-size:15px;min-width:0}
+.recap b{min-width:4.2em;white-space:nowrap}
+.recap .y{color:var(--ok)} .recap .n{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+html{-webkit-text-size-adjust:100%}body{margin:0}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+const Q=[
+{q:"Quel texte est aujourd’hui la loi de référence relative à l’eau en Algérie ?",o:["Loi n° 05-12 du 4 août 2005","Loi n° 83-17 du 16 juillet 1983","Loi n° 08-03 du 23 janvier 2008","Ordonnance n° 96-13 du 15 juin 1996"],c:0,e:"La loi 05-12, modifiée et complétée (notamment par la loi 08-03 de 2008), est le socle du droit de l’eau. Le code des eaux date de 1983."},
+{q:"Que porte la loi n° 83-17 du 16 juillet 1983 ?",o:["Le code des eaux","La protection de l’environnement","L’organisation de la wilaya","La protection du consommateur"],c:0,e:"La loi 83-17 porte code des eaux. Elle a été modifiée et complétée par l’ordonnance 96-13 de 1996, avant la loi 05-12 de 2005."},
+{q:"Quel article de la loi 05-12 définit le domaine public hydraulique artificiel (ouvrages et installations) ?",o:["Article 4","Article 16","Article 14","Article 112"],c:1,e:"L’article 4 définit le domaine public hydraulique naturel (les ressources en eau) et l’article 16 le domaine artificiel (ouvrages et installations)."},
+{q:"Quel décret exécutif fixe les paramètres de qualité de l’eau de consommation humaine ?",o:["Décret exécutif 11-125","Décret exécutif 07-399","Décret exécutif 08-195","Décret exécutif 11-219"],c:0,e:"Le décret 11-125 du 22 mars 2011, modifié par le décret 14-96 de 2014, fixe les valeurs limites et indicatives et les modalités de contrôle."},
+{q:"Quel titre de la loi 05-12 traite de la police des eaux ?",o:["Titre 2","Titre 5","Titre 8","Titre 9"],c:3,e:"Le titre 9 traite de la police des eaux (agents habilités à constater les infractions). Le titre 8 porte sur la tarification des services de l’eau."},
+{q:"Selon le ministre de l’Hydraulique (2025), quel est le taux national de raccordement au réseau d’eau potable ?",o:["78 %","88 %","98 %","100 %"],c:2,e:"Le taux annoncé est de 98 %, contre 78 % en 1999. L’enjeu devient la sécurité de la ressource."},
+{q:"Quel organisme assure la production, le transfert et la distribution de l’eau potable ?",o:["L’ADE (Algérienne des eaux)","L’ONA","La police des eaux","Le ministère du Commerce"],c:0,e:"L’ADE exploite l’eau potable ; l’ONA (Office national de l’assainissement) s’occupe de l’assainissement."},
+{q:"En 1854, John Snow relie une épidémie de choléra à Londres à :",o:["Une pompe publique contaminée","L’air des marais","L’eau de mer","Un aqueduc romain"],c:0,e:"Il identifie une pompe publique de Soho comme source de contamination : l’eau est un vecteur de maladies, ce qui lance l’hygiénisme."},
+{q:"Quelle part de l’eau potable doit provenir du dessalement avec la mise en service des cinq nouvelles stations ?",o:["18 %","30 %","42 %","60 %"],c:2,e:"Environ 18 % début 2024, 42 % visés avec les cinq stations, puis plus de 60 % avec la deuxième phase du programme."},
+{q:"Que sont les foggaras du Touat et du Gourara ?",o:["Des galeries drainantes qui captent la nappe","Des aqueducs romains","Des barrages coloniaux","Des stations de dessalement"],c:0,e:"Les foggaras sont des galeries drainantes, techniques voisines des qanats de Perse, qui amènent l’eau de la nappe jusqu’aux oasis."}
+];
+const L=["A","B","C","D"], app=document.getElementById("app");
+let order,i,score,answers;
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function intro(){
+  app.innerHTML=`<p class="eyebrow">Législation des ressources en eau</p>
+  <h1>Quiz : l’alimentation en eau potable</h1>
+  <div class="panel"><p>${Q.length} questions sur l’histoire de l’AEP, son évolution en Algérie et son cadre réglementaire. Chaque réponse est corrigée tout de suite.</p>
+  <div class="facts"><span>${Q.length} questions</span><span>Environ 5 minutes</span><span>Les réponses changent d’ordre à chaque partie</span></div>
+  <button class="btn" id="go">Commencer</button></div>`;
+  document.getElementById("go").onclick=start;
+}
+function start(){order=shuffle(Q.map((_,k)=>k));i=0;score=0;answers=[];show()}
+function show(){
+  const item=Q[order[i]], opts=shuffle(item.o.map((t,k)=>({t,ok:k===item.c})));
+  app.innerHTML=`<div class="meta"><span>Question ${i+1} sur ${Q.length}</span><span>Score : ${score}</span></div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.length}" aria-valuenow="${i}"><i style="width:${i/Q.length*100}%"></i></div>
+  <div class="panel"><h2>${esc(item.q)}</h2>
+  <ul class="opts">${opts.map((o,k)=>`<li><button class="opt" data-k="${k}"><span class="k">${L[k]}</span><span>${esc(o.t)}</span></button></li>`).join("")}</ul>
+  <div id="fb"></div></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b,opts,item));
+}
+function answer(btn,opts,item){
+  const pick=+btn.dataset.k, good=opts[pick].ok;
+  if(good)score++;
+  answers.push({q:item.q,good,right:item.o[item.c]});
+  app.querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;
+    if(opts[k].ok){b.classList.add("ok");b.insertAdjacentHTML("beforeend",'<span class="tag">Bonne réponse</span>')}
+    else if(k===pick){b.classList.add("bad");b.insertAdjacentHTML("beforeend",'<span class="tag">Incorrect</span>')}});
+  const last=i===Q.length-1;
+  document.getElementById("fb").innerHTML=`<p class="why">${esc(item.e)}</p><button class="btn" id="next" style="margin-top:14px;width:100%">${last?"Voir mon score":"Question suivante"}</button>`;
+  const n=document.getElementById("next");n.focus();n.onclick=()=>{i++;last?end():show()};
+}
+function end(){
+  const pct=Math.round(score/Q.length*100);
+  const msg=pct===100?"Sans faute. Vous maîtrisez le sujet.":pct>=70?"Très bien. Quelques points à revoir dans la correction ci-dessous.":pct>=40?"Pas mal. Relisez les explications pour consolider.":"À retravailler : la correction ci-dessous reprend l’essentiel.";
+  app.innerHTML=`<p class="eyebrow">Résultat</p>
+  <div class="panel"><p class="score">${score}<span class="soft" style="font-size:.4em"> / ${Q.length}</span></p><h2>${msg}</h2>
+  <button class="btn" id="again">Rejouer</button></div>
+  <div class="panel"><h2>Correction</h2><ul class="recap">${answers.map((a,k)=>`<li><b class="${a.good?"y":"n"}">${a.good?"Juste":"Faux"}</b><span>${k+1}. ${esc(a.q)}<br><span class="soft">Réponse : ${esc(a.right)}</span></span></li>`).join("")}</ul></div>`;
+  document.getElementById("again").onclick=start;
+}
+intro();
+</script>
+</body>
+</html>
